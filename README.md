@@ -1,6 +1,7 @@
 # Frappe Support skills for Alter
 
-Give this repo link to your coding agent and say: install this plugin.
+> [!IMPORTANT]
+> **Give this repo link to your coding agent and say: install this plugin.**
 
 This plugin is for people who answer tickets on a Frappe Helpdesk site. It adds two skills, and it turns on the support parts of the Alter desktop app. It also works in Claude Code and in Codex.
 
