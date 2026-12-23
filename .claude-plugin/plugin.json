@@ -1,0 +1,5 @@
+{
+  "name": "Frappe Support",
+  "description": "Diagnose Frappe helpdesk tickets, reproduce them on a bench and draft the customer reply",
+  "version": "0.1.0"
+}
