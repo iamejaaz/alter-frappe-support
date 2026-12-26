@@ -1,5 +1,72 @@
 {
   "name": "Frappe Support",
   "description": "Diagnose Frappe helpdesk tickets, reproduce them on a bench and draft the customer reply",
-  "version": "0.1.0"
+  "version": "0.2.0",
+  "settings": {
+    "title": "Frappe Support",
+    "sections": [
+      {
+        "title": "Repro benches",
+        "description": "Point each version at an existing bench folder. The support agent reproduces bugs there, develop first, then the customer's version.",
+        "fields": [
+          {
+            "key": "bench_develop",
+            "label": "develop",
+            "type": "folder",
+            "env": "ALTER_REPRO_DEVELOP"
+          },
+          {
+            "key": "bench_version_16",
+            "label": "version-16",
+            "type": "folder",
+            "env": "ALTER_REPRO_VERSION_16"
+          },
+          {
+            "key": "bench_version_15",
+            "label": "version-15",
+            "type": "folder",
+            "env": "ALTER_REPRO_VERSION_15"
+          }
+        ]
+      },
+      {
+        "title": "MariaDB",
+        "description": "Optional. Lets the agent create a missing repro site itself.",
+        "fields": [
+          {
+            "key": "mariadb_root_password",
+            "label": "Root password",
+            "type": "secret",
+            "env": "MYSQL_ROOT_PASSWORD"
+          }
+        ]
+      },
+      {
+        "title": "Frappe credentials",
+        "description": "How the support agent signs in to your helpdesk. Without these, fr asks the macOS keychain on every run. Import reuses the key fr already has.",
+        "import": "frappectl",
+        "fields": [
+          {
+            "key": "site",
+            "label": "Site",
+            "type": "text",
+            "env": "FRAPPE_SITE",
+            "placeholder": "https://support.example.com"
+          },
+          {
+            "key": "api_key",
+            "label": "API key",
+            "type": "secret",
+            "env": "FRAPPE_API_KEY"
+          },
+          {
+            "key": "api_secret",
+            "label": "API secret",
+            "type": "secret",
+            "env": "FRAPPE_API_SECRET"
+          }
+        ]
+      }
+    ]
+  }
 }

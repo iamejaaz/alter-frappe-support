@@ -4,7 +4,7 @@
 #        repro.sh <develop|version-16|version-15> -   # read the script from stdin
 # The script runs as one unit (exec), so functions, try/except and loops work.
 #
-# Benches live under $ALTER_REPRO_ROOT (set in Alter → Settings → Repro benches):
+# Benches live under $ALTER_REPRO_ROOT (set in Alter → Settings → Frappe Support → Repro benches):
 #   $ALTER_REPRO_ROOT/bench-develop, bench-version-16, bench-version-15
 # each with frappe + the relevant apps installed and a repro site
 # ($ALTER_REPRO_SITE, default repro.localhost). The script should assert the bug
@@ -34,7 +34,7 @@ elif [ -n "${ALTER_REPRO_ROOT:-}" ]; then
     [ -d "$cand/apps/frappe" ] && bench="$cand" && break
   done
 fi
-[ -n "$bench" ] || { echo "no bench for '$ver' — pick its folder in Alter → Settings → Repro benches (or set $key)." >&2; exit 2; }
+[ -n "$bench" ] || { echo "no bench for '$ver' — pick its folder in Alter → Settings → Frappe Support → Repro benches (or set $key)." >&2; exit 2; }
 
 # Resolve the CLASSIC bench CLI once (used for both site creation and the
 # console). `command -v bench` can point at a SHADOWING binary — frappe/pilot's
@@ -67,7 +67,7 @@ if [ ! -d "$bench/sites/$site" ]; then
   elif [ -n "$CLBENCH" ]; then
     if [ -z "${MYSQL_ROOT_PASSWORD:-}" ]; then
       echo "!! $site missing and MYSQL_ROOT_PASSWORD not set ($CLBENCH new-site would prompt and hang)." >&2
-      echo "   Set MYSQL_ROOT_PASSWORD (Alter → Settings → MariaDB root password) so this can auto-create it." >&2
+      echo "   Set MYSQL_ROOT_PASSWORD (Alter → Settings → Frappe Support → MariaDB) so this can auto-create it." >&2
       exit 3
     fi
     ( cd "$bench" && "$CLBENCH" new-site "$site" --admin-password "${REPRO_ADMIN_PW:-admin}" "$PWFLAG" "$MYSQL_ROOT_PASSWORD" ) \

@@ -74,7 +74,7 @@ PY
   done
   echo
   echo "Done (pilot). Run 'pilot ls' to see the benches directory, then set"
-  echo "Alter → Settings → Repro benches to it. Verify each bench's frappe branch."
+  echo "Alter → Settings → Frappe Support → Repro benches to it. Verify each bench's frappe branch."
   exit 0
 fi
 
@@ -119,5 +119,5 @@ for ver in $versions; do
 done
 
 echo
-echo "Done. In Alter → Settings → Repro benches, choose: $root"
+echo "Done. In Alter → Settings → Frappe Support → Repro benches, choose: $root"
 echo "Each repro then reuses $site and rolls back — no per-run site create/delete."

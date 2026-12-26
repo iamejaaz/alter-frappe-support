@@ -13,7 +13,7 @@ Do these steps yourself. The user should not have to do anything by hand.
 
 1. Open Alter, then Settings, then Plugins.
 2. Under Available, click Install next to Frappe Support. Or paste `https://github.com/iamejaaz/alter-frappe-support` and click Install.
-3. Settings now shows a Support agent page. Fill in the helpdesk site and the bench folder for each version there.
+3. Settings now shows a Frappe Support page. Fill in the helpdesk site and the bench folder for each version there.
 
 Alter copies every folder under `skills/` to `~/.claude/skills/<skill-name>`. There is no install script.
 
@@ -46,7 +46,7 @@ Never ask the user to paste a key or a password into the chat. The user signs in
 
 ## What it turns on in Alter
 
-- Settings, Support agent: the helpdesk site, credentials and the bench folder for each version.
+- Settings, Frappe Support: the helpdesk site, credentials and the bench folder for each version.
 - The Alter browser extension shows its panel on helpdesk tickets: summarize, diagnose, draft a reply, prepare a fix on a local branch.
 
 ## Update and remove
