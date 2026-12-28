@@ -106,16 +106,14 @@ def fetch_attachments(base, ticket, rows):
             try:
                 subprocess.run(base + ["file", "download", r["file_url"], "-o", path], capture_output=True, timeout=60)
             except subprocess.TimeoutExpired:
-                return None
+                pass
         return (name, path if os.path.exists(path) else None)
 
     readable = [r for r in rows if (r.get("file_name") or "").lower().endswith(READABLE_EXT)
                 and (r.get("file_url") or "").startswith(SITE_FILES)][:10]
     others = [r for r in rows if r not in readable]
     with ThreadPoolExecutor(max_workers=4) as ex:
-        for got in ex.map(get, readable):
-            if got:
-                result.append(got)
+        result.extend(ex.map(get, readable))
     for r in others:
         result.append((r.get("file_name"), None))
     return result
