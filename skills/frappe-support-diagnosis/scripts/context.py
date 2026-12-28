@@ -147,6 +147,9 @@ def main():
         print(__doc__)
         sys.exit(2)
     ticket = args[0]
+    if not ticket.isdigit():
+        print(f"Not a ticket number: {ticket}")
+        sys.exit(2)
     site = args[args.index("--site") + 1] if "--site" in args else None
     as_json = "--json" in args
     base = fr_args(site)
@@ -169,12 +172,12 @@ def main():
         comments, _ = f_comments.result()
         live, _ = f_apps.result()
         files, _ = f_files.result()
-    attachments = fetch_attachments(base, ticket, files or [])
 
     if not doc:
         print(f"Could not read HD Ticket {ticket}: {err_doc}")
         sys.exit(1)
     doc = doc.get("data", doc)
+    attachments = fetch_attachments(base, ticket, files or [])
 
     # apps: live first, ticket snapshot second
     apps, apps_source = [], "none"
