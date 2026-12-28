@@ -1,0 +1,219 @@
+{
+  "panels": [
+    {
+      "id": "ticket",
+      "title": "Support",
+      "sites": ["https://support.frappe.io"],
+      "helpdesk": true,
+      "path": "/helpdesk/tickets/{ticket:digits}",
+      "ref": "{ticket}",
+      "connection": "support",
+      "feedback": {
+        "area": "support",
+        "ref": "ticket {ticket}"
+      },
+      "keep": true,
+      "interrupted": "\n\n(You were stopped part-way through your work on this ticket because I sent this message. Answer it first in a sentence or two, then carry on from where you stopped and finish.)",
+      "start": ["summarize", "diagnose"],
+      "ask": [
+        {
+          "words": ["draft", "reply", "respond", "response", "message", "write back", "write a", "write the", "customer", "internal team"],
+          "action": "reply"
+        },
+        {
+          "action": "followup"
+        }
+      ],
+      "footer": [
+        {
+          "menu": "Continue in…",
+          "items": ["chat", "assistant", "fix"]
+        },
+        "push",
+        "pr_reply"
+      ],
+      "actions": {
+        "summarize": {
+          "label": "Summarize",
+          "title": "Ticket summary",
+          "asked": "Summarize HD Ticket",
+          "run": "Ticket {ticket} · Summarize",
+          "system": "system",
+          "context": "ticket",
+          "model": "fast",
+          "prompt": "verbs.summarize",
+          "turns": "budgets.summarize",
+          "carry_on": true
+        },
+        "diagnose": {
+          "label": "Diagnose",
+          "title": "Diagnosis",
+          "asked": "Diagnose HD Ticket",
+          "run": "Ticket {ticket} · Diagnose",
+          "system": "system",
+          "context": "ticket",
+          "model": "fast",
+          "prompt": "verbs.diagnose",
+          "turns": "budgets.diagnose",
+          "skip_section": "## Bot output",
+          "then": "deepen",
+          "carry_on": true
+        },
+        "deepen": {
+          "label": "Confirm on bench",
+          "run": "Ticket {ticket} · Dig deeper",
+          "system": "system",
+          "context": "ticket",
+          "prompt": "verbs.deepen",
+          "turns": "budgets.deepen",
+          "resume": "short",
+          "note": "Verifying in code on the bench…",
+          "offer": "Not checked on the bench yet.",
+          "carry_on": true
+        },
+        "followup": {
+          "label": "Follow-up",
+          "run": "Ticket {ticket} · Follow-up",
+          "system": "system",
+          "context": "ticket",
+          "model": "fast",
+          "prompt": "verbs.followup",
+          "turns": "budgets.followup",
+          "resume": "short"
+        },
+        "reply": {
+          "label": "Draft reply",
+          "run": "Ticket {ticket} · Follow-up",
+          "system": "system",
+          "context": "ticket",
+          "model": "fast",
+          "prompt": "verbs.followup",
+          "turns": "budgets.followup",
+          "resume": "short",
+          "voice": ["verbs.reply_only", "verbs.reply_voice"]
+        },
+        "fix": {
+          "label": "Prepare fix",
+          "hint": "local branch, you review",
+          "run": "Ticket {ticket} · Create PR",
+          "system": "pr.system",
+          "prompt": "pr.prompt",
+          "turns": "budgets.pr",
+          "mode": "fix",
+          "prepares": "answer"
+        },
+        "push": {
+          "label": "Push & open PR",
+          "run": "Ticket {ticket} · Push",
+          "system": "pr_push.system",
+          "prompt": "pr_push.prompt",
+          "turns": "budgets.pr_push",
+          "mode": "push-own",
+          "confirm": "Push the prepared fix and open a pull request. This is public.",
+          "show": ["prepared"]
+        },
+        "pr_reply": {
+          "label": "✉️ Draft reply about the PR",
+          "say": "Draft reply about the PR",
+          "run": "Ticket {ticket} · Draft reply",
+          "system": "system",
+          "context": "ticket",
+          "model": "fast",
+          "prompt": "verbs.pr_reply",
+          "turns": "budgets.pr_reply",
+          "values": {
+            "question": "{pr_link}"
+          },
+          "voice": "verbs.reply_voice",
+          "show": ["pr-link"]
+        },
+        "chat": {
+          "label": "Alter chat",
+          "hint": "autonomous, in-app",
+          "prompt": "handoff.continue",
+          "fresh": "handoff.fresh",
+          "values": {
+            "transcript": "{headings}"
+          },
+          "opens": "chat",
+          "chat_title": "HD Ticket {ticket}",
+          "note": "Opening a chat in Alter and running it there…"
+        },
+        "assistant": {
+          "label": "fr assistant",
+          "hint": "Terminal, supervised",
+          "prompt": ["handoff.continue", "handoff.assistant_note"],
+          "fresh": ["handoff.fresh", "handoff.assistant_note"],
+          "values": {
+            "transcript": "{headings}"
+          },
+          "opens": "fr-assistant",
+          "note": "Opening fr assistant in Terminal…"
+        }
+      }
+    },
+    {
+      "id": "issue",
+      "title": "Fix issue",
+      "sites": ["https://github.com"],
+      "path": "/{owner}/{repo}/issues/{num:digits}",
+      "ref": "{owner}/{repo}#{num}",
+      "connection": "prReview",
+      "feedback": {
+        "area": "pr",
+        "ref": "{ref}"
+      },
+      "values": {
+        "issue": "{url}"
+      },
+      "start": ["fix"],
+      "ask": [
+        {
+          "words": ["draft", "reply", "respond", "response", "message", "write back", "write a", "write the", "customer", "internal team"],
+          "action": "comment"
+        },
+        {
+          "action": "followup"
+        }
+      ],
+      "footer": ["push"],
+      "actions": {
+        "fix": {
+          "label": "Fix with Alter",
+          "say": "Fix {ref}",
+          "asked": "Prepare fix",
+          "run": "Fix issue {url}",
+          "system": "issue.system",
+          "prompt": "issue.prompt",
+          "turns": "budgets.issue",
+          "mode": "fix",
+          "prepares": "answer"
+        },
+        "push": {
+          "label": "Push & open PR",
+          "run": "Push {url}",
+          "system": "pr_push.system",
+          "prompt": "issue.push_prompt",
+          "turns": "budgets.issue_push",
+          "mode": "push-own",
+          "confirm": "Push the prepared fix for **{ref}** and open a pull request. This is public.",
+          "show": ["prepared"]
+        },
+        "followup": {
+          "label": "Follow-up",
+          "run": "Review {ref}",
+          "system": ["issue.followup_domain", "issue.followup_system"],
+          "prompt": "issue.followup_prompt",
+          "resume": "full"
+        },
+        "comment": {
+          "label": "Draft comment",
+          "run": "Review {ref}",
+          "system": ["issue.followup_domain", "issue.followup_system", "issue.comment_followup", "issue.comment_voice", "issue.anchor_format", "issue.comment_only"],
+          "prompt": "issue.followup_prompt",
+          "resume": "full"
+        }
+      }
+    }
+  ]
+}

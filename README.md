@@ -47,7 +47,7 @@ Never ask the user to paste a key or a password into the chat. The user signs in
 ## What it turns on in Alter
 
 - Settings, Frappe Support: the helpdesk site, credentials and the bench folder for each version.
-- The Alter browser extension shows its panel on helpdesk tickets: summarize, diagnose, draft a reply, prepare a fix on a local branch.
+- The Alter browser extension shows its panel on helpdesk tickets (summarize, diagnose, draft a reply, prepare a fix on a local branch) and on GitHub issues (prepare a fix, then push it and open a pull request). The panels are described in `panel.json` and `prompts.json` in `skills/frappe-support-diagnosis`.
 
 ## Update and remove
 
