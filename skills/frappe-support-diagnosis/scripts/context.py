@@ -91,6 +91,7 @@ def parse_apps(raw):
 
 
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")
+SITE_FILES = ("/files/", "/private/files/")
 
 
 def fetch_attachments(base, ticket, rows):
@@ -103,12 +104,13 @@ def fetch_attachments(base, ticket, rows):
         path = os.path.join(out_dir, name)
         if not os.path.exists(path):
             try:
-                subprocess.run(base + ["file", "download", r["name"], "-o", path], capture_output=True, timeout=60)
+                subprocess.run(base + ["file", "download", r["file_url"], "-o", path], capture_output=True, timeout=60)
             except subprocess.TimeoutExpired:
                 return None
         return (name, path if os.path.exists(path) else None)
 
-    images = [r for r in rows if (r.get("file_name") or "").lower().endswith(IMAGE_EXT)][:6]
+    images = [r for r in rows if (r.get("file_name") or "").lower().endswith(IMAGE_EXT)
+              and (r.get("file_url") or "").startswith(SITE_FILES)][:6]
     others = [r for r in rows if r not in images]
     with ThreadPoolExecutor(max_workers=4) as ex:
         for got in ex.map(get, images):
@@ -328,7 +330,7 @@ def main():
     out.append("## Attachments — screenshots are facts the customer is pointing at: Read each image path before concluding")
     if attachments:
         for name, path in attachments:
-            out.append(f"- {name}" + (f" → Read `{path}`" if path else " (not an image; download with `fr file download` if needed)"))
+            out.append(f"- {name}" + (f" → Read `{path}`" if path else " (not downloaded)"))
     else:
         out.append("- none")
     out.append("")
