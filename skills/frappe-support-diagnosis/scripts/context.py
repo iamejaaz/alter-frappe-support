@@ -90,7 +90,7 @@ def parse_apps(raw):
     return apps
 
 
-IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")
+READABLE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".txt", ".log", ".csv", ".json")
 SITE_FILES = ("/files/", "/private/files/")
 
 
@@ -100,7 +100,7 @@ def fetch_attachments(base, ticket, rows):
     result = []
 
     def get(r):
-        name = r.get("file_name") or os.path.basename(r.get("file_url") or "")
+        name = os.path.basename(r["file_name"])
         path = os.path.join(out_dir, name)
         if not os.path.exists(path):
             try:
@@ -109,11 +109,11 @@ def fetch_attachments(base, ticket, rows):
                 return None
         return (name, path if os.path.exists(path) else None)
 
-    images = [r for r in rows if (r.get("file_name") or "").lower().endswith(IMAGE_EXT)
-              and (r.get("file_url") or "").startswith(SITE_FILES)][:6]
-    others = [r for r in rows if r not in images]
+    readable = [r for r in rows if (r.get("file_name") or "").lower().endswith(READABLE_EXT)
+                and (r.get("file_url") or "").startswith(SITE_FILES)][:10]
+    others = [r for r in rows if r not in readable]
     with ThreadPoolExecutor(max_workers=4) as ex:
-        for got in ex.map(get, images):
+        for got in ex.map(get, readable):
             if got:
                 result.append(got)
     for r in others:
@@ -327,10 +327,10 @@ def main():
         for when, who, text in notes:
             out.append(f"- {who} · {when}: {text}")
     out.append("")
-    out.append("## Attachments — screenshots are facts the customer is pointing at: Read each image path before concluding")
+    out.append("## Attachments — screenshots are facts the customer is pointing at: Read each path before concluding")
     if attachments:
         for name, path in attachments:
-            out.append(f"- {name}" + (f" → Read `{path}`" if path else " (not downloaded)"))
+            out.append(f"- {name}" + (f" → Read `{path}`" if path else " (not downloaded, ask the user to paste it if you need it)"))
     else:
         out.append("- none")
     out.append("")
