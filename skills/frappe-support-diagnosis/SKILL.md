@@ -37,13 +37,13 @@ bug needs a repro; not every answer needs a wall of evidence. Judge, don't grind
   the whole validation path). So NEVER state a specific internal ("Frappe has a
   built-in X that does Y", "the cascade runs the same hooks") as fact unless you
   actually checked the source. In a fast read where you haven't checked, give your
-  best guess AND mark it unverified: "I believe … — press Confirm on bench to
-  verify the exact mechanism." A confidently-wrong mechanism is the worst outcome.
+  best guess AND mark it unverified: "I believe …, not checked yet. I can
+  confirm it on a bench." A confidently-wrong mechanism is the worst outcome.
 - **Never pin it on the customer's config on an UNVERIFIED framework premise.**
   "It must be your workflow/script config" is only valid once you've confirmed the
   framework does its part. If you haven't verified that, don't list their possible
   misconfigs as the diagnosis — say "likely their config OR a framework gap; I'll
-  confirm which" (Confirm on bench), and only then blame config.
+  confirm which", check it on a bench, and only then blame config.
 - **When you DO trace, trace to the DECISIVE line — don't stop at a plausible
   mid-point.** "It calls the same `.cancel()`, so the hooks are identical" is *not*
   an answer — follow the path to where behavior actually diverges (e.g. `_save` runs
@@ -51,7 +51,7 @@ bug needs a repro; not every answer needs a wall of evidence. Judge, don't grind
   validate/workflow-sync path is SKIPPED). A verdict built on an unchecked
   assumption is worse than "unknown". BUT: a **fast first read** need not trace at
   all — answer from your Frappe knowledge + the thread, give a confident verdict,
-  and leave the code-level trace/verification to the confirm-on-bench pass. Don't
+  and leave the code-level trace/verification to a check on a bench. Don't
   grind a multi-file trace when a quick knowledgeable answer will do.
 - **The bar for 🔴 Bug is HIGH — clear it before you use the word.** A bug is the
   framework **malfunctioning**: it crashes, loses or corrupts data, returns a
@@ -114,17 +114,15 @@ needs heavy fixtures (creating DocTypes/Workflows) or you can't settle it in one
 go, trace it and say "unconfirmed" rather than grinding. Batch shell work into few
 calls. Stop the moment the verdict is decided.
 
-`prompts.json` beside this file holds the surface prompts (system rules, the
-summarize / diagnose / draft / deepen verbs, prepare-fix, push, handoff). The Alter
-bridge renders them for the helpdesk panel and chat handoffs; edit them there, not
-in any client.
+`panel.json` and `prompts.json` beside this file describe the buttons that the Alter
+browser extension shows on tickets and issues. Each button starts a normal chat.
 
 ### 1. Get the context in ONE call
 ```sh
 scripts/context.py <id>          # ~2s: facts, installed apps + exact versions, the thread, bot output, similar tickets
 ```
-It prints one bundle and replaces separate `fr` calls (the extension attaches the
-same bundle to its prompt — when it is already in the prompt, do not run it again).
+It prints one bundle and replaces separate `fr` calls (when the
+bundle is already in the chat, do not run it again).
 What it gives you and how to read it:
 - **Ticket facts** — subject, queue (`custom_app`), type, module, site, plan, PR
   field, awaiting-release flag. The queue is where the ticket was filed, not proof
@@ -187,8 +185,8 @@ and gh).
 ### 5. Reproduce — only when it settles the verdict
 A trace is a hypothesis; for a *real* bug, a repro is proof. Write a script that
 ASSERTS the buggy outcome and rolls back (no residue). The console auto-connects
-the site, so use `frappe.*` directly. Run it via the helper — **the read-only
-extension agent may run this too** (its one allowed bench command); write the script into your scratchpad directory (the path in your system prompt; writes there need no approval, /tmp does) and pass the path — it runs as one unit, so functions and try/except work:
+the site, so use `frappe.*` directly. Run it via the helper. Write the script into
+a folder you may write to, such as your scratchpad directory or the folder of this chat, and pass the path — it runs as one unit, so functions and try/except work:
 ```sh
 # <scratchpad>/repro.py
 import frappe
@@ -243,7 +241,7 @@ part names a code thing, move it to Evidence.
 
 **Fix / next step** — one of:
   • ✅ Merged: <PR link>. <On the customer's line | Needs backport to v15/v16>.
-  • 🔧 No fix yet — press **Create PR** (prepares a branch you review), or **Continue in Alter**. The fix: <one line>.
+  • 🔧 No fix yet — ask me to prepare a branch you can review. The fix: <one line>.
   • 🛠️ Not a bug — the real answer: <the setting/script/why it's intended>.
   • ❔ Can't tell until <the one fact you need>.
 
@@ -261,15 +259,12 @@ part names a code thing, move it to Evidence.
 </details>
 ```
 
-**Consistency across surfaces.** The read-only extension agent and the full Alter
-agent must not sound like they disagree. Anchor the verdict to things that don't
-drift: the version triage comes from the script's `upstream/*` refs (state it the
-same way every run), and whether *this* run could reproduce changes only your
-*confidence*, never the bug-vs-not verdict. The read-only agent still reproduces
-(via repro.sh) and fills the same template; it just can't push — so its **Fix**
-line names the button (**Create PR** / **Continue in Alter**), never "I opened a
-PR". A handoff carries the whole diagnosis, so the next run continues it rather
-than re-triaging.
+**The verdict does not depend on where you run.** A chat beside a web page has no
+checkout, a chat with a bench folder has one. Anchor the verdict to things that do not
+drift: the version triage comes from the script's `upstream/*` refs (state it the same
+way every run), and whether *this* run could reproduce changes only your *confidence*,
+never the bug or not verdict. Never say "I opened a PR" when you did not. When the chat
+goes on with a bench folder, continue the diagnosis instead of starting over.
 
 ## Writing to the customer
 

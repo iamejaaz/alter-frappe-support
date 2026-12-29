@@ -1,7 +1,7 @@
 {
   "name": "Frappe Support",
   "description": "Diagnose Frappe helpdesk tickets, reproduce them on a bench and draft the customer reply",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "settings": {
     "title": "Frappe Support",
     "sections": [

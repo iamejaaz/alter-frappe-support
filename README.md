@@ -47,7 +47,35 @@ Never ask the user to paste a key or a password into the chat. The user signs in
 ## What it turns on in Alter
 
 - Settings, Frappe Support: the helpdesk site, credentials and the bench folder for each version.
-- The Alter browser extension shows its panel on helpdesk tickets (summarize, diagnose, draft a reply, prepare a fix on a local branch) and on GitHub issues (prepare a fix, then push it and open a pull request). The panels are described in `panel.json` and `prompts.json` in `skills/frappe-support-diagnosis`.
+- **Summarize** and **Diagnose** on helpdesk tickets, at `support.frappe.io` and at the helpdesk site you saved on that page.
+- **Find a fix** on GitHub issues.
+
+A button opens Alter beside the page and starts a normal chat with the skills of this plugin. Go on by typing: ask a question, ask for a reply to the customer, or ask to prepare a fix.
+
+- The chat asks before each command. It changes nothing on a ticket and sends nothing until you ask for it and allow it.
+- The scripts that reproduce a problem use the benches from Settings, also from the panel. To write a fix, choose **Open in Alter** and give the chat the bench folder.
+- `fr` and `gh` work in the panel on Claude Code and API connections. On Codex, commands in the panel have no network, so the chat uses the text of the page. Use Codex in the Alter window for the rest.
+- You do not need the buttons: type what you want in the panel on any page.
+
+This needs Alter with the browser panel and version 0.4.0 of this plugin. The buttons are described in `panel.json` and `prompts.json` in `skills/frappe-support-diagnosis`.
+
+### Values the scripts read
+
+| Setting | Variable |
+|---|---|
+| Repro benches: develop, version-16, version-15 | `ALTER_REPRO_DEVELOP`, `ALTER_REPRO_VERSION_16`, `ALTER_REPRO_VERSION_15` |
+| MariaDB root password, to make a missing repro site | `MYSQL_ROOT_PASSWORD` |
+| Site, API key and API secret, so `fr` does not ask the keychain | `FRAPPE_SITE`, `FRAPPE_API_KEY`, `FRAPPE_API_SECRET` |
+
+### When something does not work
+
+| Message | Fix |
+|---|---|
+| `can't run fr` | Install frappectl. Alter looks in PATH and the usual program folders |
+| `fr` asks for a keychain password, or the run hangs | Fill in the Frappe credentials in Settings, Frappe Support |
+| `Profile '<name>' not found in frappectl config.` | Run `fr` once by hand to make the profile, then choose Import from fr again |
+| `no bench for '<version>'` | Choose the folder in Settings, Frappe Support, Repro benches |
+| No buttons on a ticket | Save the address of your helpdesk under Site, for example `https://support.example.com`. The ticket address must end in `/helpdesk/tickets/<number>` |
 
 ## Update and remove
 
